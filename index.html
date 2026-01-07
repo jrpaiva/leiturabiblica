@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Leitura Bíblica 2026</title>
+    
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#4f46e5">
+    
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Bíblia 2026">
+    <link rel="apple-touch-icon" href="img/icon-192.png">
+
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        body { 
+            background-color: #f8fafc; 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        @supports (padding-top: env(safe-area-inset-top)) {
+            body { padding-top: env(safe-area-inset-top); }
+            .pt-safe { padding-top: env(safe-area-inset-top); }
+        }
+        /* Animações */
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.2s ease-out; }
+        .animate-slide-up { animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // --- REGISTRO DO SERVICE WORKER (Padrão) ---
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(reg => console.log('SW registrado com sucesso:', reg.scope))
+                    .catch(err => console.log('Falha no SW:', err));
+            });
+        }
+
+        // --- ÍCONES SVG ---
+        const Icon = ({ p, className, ...rest }) => (
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className || "w-6 h-6"} {...rest}>{p}</svg>
+        );
+        const Icons = {
+            Book: (props) => <Icon {...props} p={<><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></>} />,
+            Check: (props) => <Icon {...props} p={<polyline points="20 6 9 17 4 12"/>} />,
+            Edit: (props) => <Icon {...props} p={<><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></>} />,
+            X: (props) => <Icon {...props} p={<><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></>} />,
+            Menu: (props) => <Icon {...props} p={<><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></>} />,
+            Download: (props) => <Icon {...props} p={<><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></>} />
+        };
+
+        // --- DADOS DO PLANO ---
+        const readingPlan = {
+            Janeiro: ['Mt 1.2','Mt 3.4','Mt 5.6','Mt 7.8','Mt 9.10','Mt 11.12','Mt 13.14','Mt 15.16','Mt 17.18','Mt 19.20','Mt 21.22','Mt 23.24','Mt 25.26','Mt 27.28','Mc 1.2','Mc 3.4','Mc 5.6','Mc 7.8','Mc 9.10','Mc 11.12','Mc 13.14','Mc 15.16','Lc 1.2','Lc 3.4','Lc 5.6','Lc 7.8','Lc 9.10','Lc 11.12','Lc 13.14','Lc 15.16','Lc 17.18'],
+            Fevereiro: ['Lc 19.20','Lc 21.22','Lc 23.24','Jo 1.2','Jo 3.4','Jo 5.6','Jo 7.8','Jo 9.10','Jo 11.12','Jo 13.14','Jo 15.16','Jo 17.18','Jo 19.20','Jo 21','At 1.2','At 3.4','At 5.6','At 7.8','At 9.10','At 11.12','At 13.14','At 15.16','At 17.18','At 19.20','At 21.22','At 23.24','At 25.26','At 27.28'],
+            Março: ['Rm 1.2','Rm 3.4','Rm 5.6','Rm 7.8','Rm 9.10','Rm 11.12','Rm 13.14','Rm 15.16','I Co 1.2','I Co 3.4','I Co 5.6','I Co 7.8','I Co 9.10','I Co 11.12','I Co 13.14','I Co 15.16','II Co 1.2','II Co 3.4','II Co 5.6','II Co 7.8','II Co 9.10','II Co 11.12','II Co 13','Gl 1.2','Gl 3.4','Gl 5.6','Ef 1.2','Ef 3.4','Ef 5.6','Fp 1.2','Fp 2.3'],
+            Abril: ['Cl 1.2','Cl 3.4','I Ts 1.2','I Ts 3.4','I Ts 5','II Ts 1.2','II Ts 3','I Tm 1.2','I Tm 3.4','I Tm 5.6','II Tm 1.2','II Tm 3.4','Tt 1.2','Tt 3','Fm 1','Hb 1.2','Hb 3.4','Hb 5.6','Hb 7.8','Hb 9.10','Hb 11.12','Hb 13','Tg 1.2','Tg 3.4','Tg 5','I Pe 1.2','I Pe 3.4','I Pe 5','II Pe 1.2','II Pe 3'],
+            Maio: ['I Jo 1.2','I Jo 3.4','I Jo 5','II Jo 1','III Jo 1','Jd 1','Ap 1.2','Ap 3.4','Ap 5.6','Ap 7.8','Ap 9.10','Ap 11.12','Ap 13.14','Ap 15.16','Ap 17.18','Ap 19.20','Ap 21.22']
+        };
+
+        function App() {
+            // States
+            const [completed, setCompleted] = React.useState(() => JSON.parse(localStorage.getItem('bible-completed') || '{}'));
+            const [notes, setNotes] = React.useState(() => JSON.parse(localStorage.getItem('bible-notes') || '{}'));
+            const [selectedMonth, setSelectedMonth] = React.useState('Janeiro');
+            const [modalOpen, setModalOpen] = React.useState(false);
+            const [currentReading, setCurrentReading] = React.useState(null);
+            const [currentNote, setCurrentNote] = React.useState('');
+            const [menuOpen, setMenuOpen] = React.useState(false);
+            const [installPrompt, setInstallPrompt] = React.useState(null);
+
+            // Persistência
+            React.useEffect(() => {
+                localStorage.setItem('bible-completed', JSON.stringify(completed));
+                localStorage.setItem('bible-notes', JSON.stringify(notes));
+            }, [completed, notes]);
+
+            // Configuração do Prompt de Instalação (PWA)
+            React.useEffect(() => {
+                window.addEventListener('beforeinstallprompt', (e) => {
+                    // Previne o prompt automático padrão para usar nosso botão customizado
+                    e.preventDefault();
+                    setInstallPrompt(e);
+                });
+            }, []);
+
+            const installApp = async () => {
+                if (!installPrompt) return;
+                installPrompt.prompt();
+                const { outcome } = await installPrompt.userChoice;
+                if (outcome === 'accepted') setInstallPrompt(null);
+            };
+
+            const toggleComplete = (month, day) => {
+                const key = `${month}-${day}`;
+                setCompleted(prev => ({ ...prev, [key]: !prev[key] }));
+            };
+
+            const getProgress = (month) => {
+                const total = readingPlan[month].length;
+                const done = readingPlan[month].filter((_, i) => completed[`${month}-${i+1}`]).length;
+                return Math.round((done / total) * 100);
+            };
+
+            return (
+                <div className="min-h-screen bg-slate-50 pb-20 select-none">
+                    {/* Header */}
+                    <nav className="bg-indigo-600 text-white shadow-lg sticky top-0 z-50 pt-safe">
+                        <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                                <Icons.Book className="w-6 h-6" />
+                                <span className="font-bold text-lg tracking-wide">Bíblia 2026</span>
+                            </div>
+                            <div className="flex items-center gap-3">
+                                {installPrompt && (
+                                    <button onClick={installApp} className="hidden sm:flex bg-indigo-500 hover:bg-indigo-400 px-3 py-1 rounded-full text-xs font-bold items-center gap-1 transition">
+                                        <Icons.Download className="w-3 h-3" /> Instalar
+                                    </button>
+                                )}
+                                <button onClick={() => setMenuOpen(true)} className="lg:hidden p-2 rounded-lg hover:bg-indigo-500">
+                                    <Icons.Menu className="w-6 h-6" />
+                                </button>
+                            </div>
+                        </div>
+                    </nav>
+
+                    {/* Mobile Menu */}
+                    {menuOpen && (
+                        <div className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm lg:hidden animate-fade-in" onClick={() => setMenuOpen(false)}>
+                            <div className="absolute right-0 top-0 h-full w-4/5 max-w-sm bg-white p-4 shadow-2xl" onClick={e => e.stopPropagation()}>
+                                <div className="flex justify-between items-center mb-6 pb-4 border-b">
+                                    <h2 className="font-bold text-slate-800 text-xl">Menu</h2>
+                                    <button onClick={() => setMenuOpen(false)} className="p-2 bg-slate-100 rounded-full"><Icons.X /></button>
+                                </div>
+                                {installPrompt && (
+                                    <button onClick={installApp} className="w-full mb-6 bg-indigo-600 text-white py-3 rounded-xl font-bold flex justify-center gap-2 shadow-lg shadow-indigo-200">
+                                        <Icons.Download /> Instalar App
+                                    </button>
+                                )}
+                                <div className="space-y-1 overflow-y-auto max-h-[70vh]">
+                                    {Object.keys(readingPlan).map(month => (
+                                        <button key={month} 
+                                            onClick={() => { setSelectedMonth(month); setMenuOpen(false); }}
+                                            className={`w-full p-4 rounded-xl flex justify-between items-center transition ${selectedMonth === month ? 'bg-indigo-50 text-indigo-700 font-bold border-2 border-indigo-100' : 'text-slate-600 hover:bg-slate-50'}`}>
+                                            <span>{month}</span>
+                                            <span className="text-xs bg-slate-200 px-2 py-1 rounded-full text-slate-600">{getProgress(month)}%</span>
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Main Content */}
+                    <main className="max-w-5xl mx-auto p-4 lg:p-8 grid lg:grid-cols-4 gap-8">
+                        {/* Sidebar Desktop */}
+                        <aside className="hidden lg:block lg:col-span-1 space-y-2 sticky top-24 h-fit">
+                            <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Cronograma</h3>
+                            {Object.keys(readingPlan).map(month => (
+                                <button key={month} onClick={() => setSelectedMonth(month)}
+                                    className={`w-full flex justify-between items-center px-4 py-3 rounded-xl transition ${selectedMonth === month ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-200' : 'hover:bg-indigo-50 text-slate-600'}`}>
+                                    <span className="font-medium text-sm">{month}</span>
+                                    <span className={`text-[10px] px-2 py-0.5 rounded-full ${selectedMonth === month ? 'bg-white/20' : 'bg-slate-100'}`}>{getProgress(month)}%</span>
+                                </button>
+                            ))}
+                        </aside>
+
+                        {/* List */}
+                        <section className="lg:col-span-3">
+                            <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 mb-6">
+                                <h1 className="text-3xl font-black text-slate-800 tracking-tight mb-2">{selectedMonth}</h1>
+                                <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
+                                    <div className="h-full bg-indigo-500 transition-all duration-700" style={{width: `${getProgress(selectedMonth)}%`}}></div>
+                                </div>
+                            </div>
+
+                            <div className="grid gap-3">
+                                {readingPlan[selectedMonth].map((reading, idx) => {
+                                    const day = idx + 1;
+                                    const key = `${selectedMonth}-${day}`;
+                                    const isDone = completed[key];
+                                    return (
+                                        <div key={key} className={`group relative flex items-center gap-4 p-4 rounded-2xl border transition-all duration-300 ${isDone ? 'bg-green-50/50 border-green-200' : 'bg-white border-slate-100 hover:border-indigo-300 hover:shadow-md'}`}>
+                                            <button onClick={() => toggleComplete(selectedMonth, day)}
+                                                className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all duration-300 ${isDone ? 'bg-green-500 text-white shadow-lg shadow-green-200 rotate-0' : 'bg-slate-100 text-slate-300 hover:bg-indigo-100 hover:text-indigo-500'}`}>
+                                                {isDone ? <Icons.Check /> : <span className="font-bold text-sm">{day}</span>}
+                                            </button>
+                                            
+                                            <div className="flex-1" onClick={() => toggleComplete(selectedMonth, day)}>
+                                                <p className={`text-lg font-bold transition-all ${isDone ? 'text-green-800 line-through opacity-50' : 'text-slate-700'}`}>{reading}</p>
+                                                {notes[key] && <div className="flex items-center gap-1 text-xs text-indigo-500 font-medium mt-1"><Icons.Edit className="w-3 h-3"/> Nota salva</div>}
+                                            </div>
+
+                                            <button onClick={(e) => { e.stopPropagation(); setCurrentReading({ month: selectedMonth, day, reading, key }); setCurrentNote(notes[key] || ''); setModalOpen(true); }}
+                                                className={`p-3 rounded-xl transition ${notes[key] ? 'bg-indigo-100 text-indigo-600' : 'text-slate-300 hover:bg-slate-100 hover:text-indigo-500'}`}>
+                                                <Icons.Edit />
+                                            </button>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </section>
+                    </main>
+
+                    {/* Modal */}
+                    {modalOpen && (
+                        <div className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center animate-fade-in">
+                            <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-md" onClick={() => setModalOpen(false)}></div>
+                            <div className="relative z-[80] bg-white w-full max-w-lg sm:rounded-3xl rounded-t-3xl shadow-2xl animate-slide-up sm:animate-zoom-in overflow-hidden flex flex-col max-h-[85vh]">
+                                <div className="p-5 border-b bg-slate-50 flex justify-between items-center">
+                                    <div>
+                                        <h3 className="font-bold text-lg text-slate-800">Anotação</h3>
+                                        <p className="text-sm text-slate-500">{currentReading?.reading}</p>
+                                    </div>
+                                    <button onClick={() => setModalOpen(false)} className="p-2 bg-slate-200 rounded-full hover:bg-slate-300"><Icons.X className="w-5 h-5"/></button>
+                                </div>
+                                <textarea className="flex-1 p-5 text-lg text-slate-800 bg-white focus:outline-none resize-none min-h-[200px]"
+                                    placeholder="O que Deus falou com você?" value={currentNote} onChange={e => setCurrentNote(e.target.value)} autoFocus></textarea>
+                                <div className="p-4 border-t bg-slate-50">
+                                    <button onClick={() => { setNotes(prev => ({...prev, [currentReading.key]: currentNote})); setModalOpen(false); }}
+                                        className="w-full bg-indigo-600 text-white py-4 rounded-xl font-bold text-lg shadow-lg shadow-indigo-200 active:scale-95 transition">
+                                        Salvar
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
