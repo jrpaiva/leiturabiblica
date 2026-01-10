@@ -2,7 +2,7 @@
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Leitura Bíblica</title>
     
     <link rel="manifest" href="manifest.json">
@@ -19,10 +19,9 @@
     <script src="https://cdn.tailwindcss.com"></script>
 
     <style>
-        /* Adicionado margin: 0 e padding: 0 para remover espaços brancos indesejados */
-        body { margin: 0; padding: 0; background-color: #f8fafc; font-family: -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+        /* Reset total de margens e preenchimento para evitar espaços brancos */
+        html, body { margin: 0; padding: 0; width: 100%; height: 100%; background-color: #f8fafc; font-family: -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
         
-        @supports (padding-top: env(safe-area-inset-top)) { .pt-safe { padding-top: env(safe-area-inset-top); } }
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
         @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
         .animate-fade-in { animation: fadeIn 0.3s ease-out; }
@@ -165,8 +164,8 @@
             if (view === 'home') {
                 return (
                     <div className="min-h-screen bg-slate-50 pb-20 select-none animate-fade-in">
-                        {/* Header com paddingTop aumentado (pt-14) para o texto não ficar colado */}
-                        <header className="bg-indigo-600 text-white pt-14 pb-8 px-6 rounded-b-[2.5rem] shadow-xl">
+                        {/* Header com pt-24 para empurrar bem o conteúdo e cobrir o topo */}
+                        <header className="bg-indigo-600 text-white pt-24 pb-8 px-6 rounded-b-[2.5rem] shadow-xl">
                             <div className="flex justify-between items-center mb-6 mt-2">
                                 <div className="flex items-center gap-2">
                                     <Icons.Book className="w-8 h-8 opacity-90" />
