@@ -19,7 +19,9 @@
     <script src="https://cdn.tailwindcss.com"></script>
 
     <style>
-        body { background-color: #f8fafc; font-family: -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+        /* Adicionado margin: 0 e padding: 0 para remover espaços brancos indesejados */
+        body { margin: 0; padding: 0; background-color: #f8fafc; font-family: -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+        
         @supports (padding-top: env(safe-area-inset-top)) { .pt-safe { padding-top: env(safe-area-inset-top); } }
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
         @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
@@ -163,8 +165,8 @@
             if (view === 'home') {
                 return (
                     <div className="min-h-screen bg-slate-50 pb-20 select-none animate-fade-in">
-                        {/* Header */}
-                        <header className="bg-indigo-600 text-white pt-safe pb-8 px-6 rounded-b-[2.5rem] shadow-xl">
+                        {/* Header com paddingTop aumentado (pt-14) para o texto não ficar colado */}
+                        <header className="bg-indigo-600 text-white pt-14 pb-8 px-6 rounded-b-[2.5rem] shadow-xl">
                             <div className="flex justify-between items-center mb-6 mt-2">
                                 <div className="flex items-center gap-2">
                                     <Icons.Book className="w-8 h-8 opacity-90" />
@@ -228,7 +230,7 @@
                 );
             }
 
-            // --- RENDERIZAÇÃO DO DETALHE (A tela antiga refatorada) ---
+            // --- RENDERIZAÇÃO DO DETALHE ---
             const activePlan = plans.find(p => p.id === activePlanId);
             if (!activePlan) { setView('home'); return null; }
 
@@ -242,7 +244,7 @@
             />;
         }
 
-        // --- COMPONENTE DE DETALHE (Separado para organizar) ---
+        // --- COMPONENTE DE DETALHE ---
         function DetailView({ plan, globalProgress, setGlobalProgress, globalNotes, setGlobalNotes, onBack }) {
             const [selectedMonth, setSelectedMonth] = React.useState(Object.keys(plan.content)[0]);
             const [modalOpen, setModalOpen] = React.useState(false);
@@ -376,4 +378,3 @@
     </script>
 </body>
 </html>
-
